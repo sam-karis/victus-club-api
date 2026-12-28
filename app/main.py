@@ -52,3 +52,21 @@ def read_club(club_id: uuid.UUID, session: SessionDep) -> Club:
     if not club:
         raise HTTPException(status_code=404, detail="Club not found")
     return club
+
+#updating the club and description 
+@app.patch("/clubs/{club_id}")
+def update_club(club_id: uuid.UUID, data: ClubCreate, session: SessionDep) -> Club:
+    club = session.get(Club, club_id)
+    if not club:
+        raise HTTPException(status_code=404, detail="Club not found")
+    club.name = data.name
+    club.description = data.description
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(
+            status_code=409, detail="Club with this name already exists"
+        )
+    session.refresh(club)
+    return club
