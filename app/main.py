@@ -43,7 +43,7 @@ def create_club(data: ClubCreate, session: SessionDep) -> Club:
 
 @app.get("/clubs")
 def read_clubs(session: SessionDep) -> list[Club]:
-    return session.exec(select(Club)).all()
+    return list(session.exec(select(Club)).all())
 
 
 @app.get("/clubs/{club_id}")
