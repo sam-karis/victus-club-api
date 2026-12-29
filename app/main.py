@@ -6,7 +6,7 @@ from sqlmodel import select, text
 
 from app.database import SessionDep
 from app.models import Club
-from app.schema import ClubCreate
+from app.schema import ClubCreate, ClubUpdate
 
 app = FastAPI(title="Victus Club API")
 
@@ -43,7 +43,7 @@ def create_club(data: ClubCreate, session: SessionDep) -> Club:
 
 @app.get("/clubs")
 def read_clubs(session: SessionDep) -> list[Club]:
-    return session.exec(select(Club)).all()
+    return list(session.exec(select(Club)).all())
 
 
 @app.get("/clubs/{club_id}")
@@ -51,4 +51,22 @@ def read_club(club_id: uuid.UUID, session: SessionDep) -> Club:
     club = session.get(Club, club_id)
     if not club:
         raise HTTPException(status_code=404, detail="Club not found")
+    return club
+
+@app.patch("/clubs/{club_id}")
+def update_club(club_id: uuid.UUID, data: ClubUpdate, session: SessionDep) -> Club:
+    club = session.get(Club, club_id)
+    if not club:
+        raise HTTPException(status_code=404, detail="Club not found")
+    updates = data.model_dump(exclude_unset=True)
+    club.sqlmodel_update(updates)
+
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(
+            status_code=409, detail="Club with this name already exists"
+        )
+    session.refresh(club)
     return club
