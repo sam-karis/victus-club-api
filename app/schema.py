@@ -1,5 +1,4 @@
 from sqlmodel import SQLModel
-#updating the club doesn't affect description
 
 class ClubCreate(SQLModel):
     name: str
