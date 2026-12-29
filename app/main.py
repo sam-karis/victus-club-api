@@ -53,7 +53,6 @@ def read_club(club_id: uuid.UUID, session: SessionDep) -> Club:
         raise HTTPException(status_code=404, detail="Club not found")
     return club
 
-#updating the club and description 
 @app.patch("/clubs/{club_id}")
 def update_club(club_id: uuid.UUID, data: ClubUpdate, session: SessionDep) -> Club:
     club = session.get(Club, club_id)
