@@ -6,7 +6,7 @@ from sqlmodel import select, text
 
 from app.database import SessionDep
 from app.models import Club
-from app.schema import ClubCreate
+from app.schema import ClubCreate, ClubUpdate
 
 app = FastAPI(title="Victus Club API")
 
@@ -55,12 +55,13 @@ def read_club(club_id: uuid.UUID, session: SessionDep) -> Club:
 
 #updating the club and description 
 @app.patch("/clubs/{club_id}")
-def update_club(club_id: uuid.UUID, data: ClubCreate, session: SessionDep) -> Club:
+def update_club(club_id: uuid.UUID, data: ClubUpdate, session: SessionDep) -> Club:
     club = session.get(Club, club_id)
     if not club:
         raise HTTPException(status_code=404, detail="Club not found")
-    club.name = data.name
-    club.description = data.description
+    updates = data.model_dump(exclude_unset=True)
+    club.sqlmodel_update(updates)
+
     try:
         session.commit()
     except IntegrityError:
